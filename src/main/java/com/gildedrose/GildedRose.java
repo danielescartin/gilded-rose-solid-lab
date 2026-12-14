@@ -12,7 +12,10 @@ class GildedRose {
     private static final int BACKSTAGE_DOUBLE_INCREASE_DAYS = 10;
     private static final int BACKSTAGE_TRIPLE_INCREASE_DAYS = 5;
 
+    private static final String ALLISON_EMAIL_ADDRESS = "allison@gildedrose.inn";
+
     Item[] items;
+    private EmailSender emailSender = new EmailSender();
 
     public GildedRose(Item[] items) {
         this.items = items;
@@ -33,6 +36,8 @@ class GildedRose {
     }
 
     private void updateItemQuality(Item item) {
+        int previousQuality = item.quality;
+
         if (item.name.equals(AGED_BRIE)) {
             increaseQuality(item, hasPassedSellByDate(item) ? 2 : 1);
         } else if (item.name.equals(BACKSTAGE_PASS)) {
@@ -43,6 +48,13 @@ class GildedRose {
             decreaseQuality(item, hasPassedSellByDate(item) ? item.quality : 3);
         } else {
             decreaseQuality(item, hasPassedSellByDate(item) ? 2 : 1);
+        }
+
+        //Send email message if quality drops to 0 or below now
+        if (previousQuality > 0 && item.quality <= 0) {
+            String emailSubject = item.name + " has lost all its quality";
+            String emailBody = "The item " + item.name + " has just lost all of its quality. Consider selling it or disposing of it.";
+            emailSender.send(ALLISON_EMAIL_ADDRESS, emailSubject, emailBody);
         }
     }
 
